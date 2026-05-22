@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>番茄钟</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <h1>🍅 番茄钟</h1>
+      <div class="session-info">
+        <span id="sessionCount">第 1 个番茄</span>
+        <span id="todayCount" class="today-badge">今日: 0</span>
+      </div>
+    </header>
+
+    <!-- Timer Section -->
+    <section class="timer-section">
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="focus">专注</button>
+        <button class="mode-tab" data-mode="shortBreak">短休</button>
+        <button class="mode-tab" data-mode="longBreak">长休</button>
+      </div>
+
+      <div class="progress-ring-container">
+        <svg class="progress-ring" viewBox="0 0 200 200">
+          <circle class="progress-ring-bg" cx="100" cy="100" r="88" />
+          <circle class="progress-ring-fill" cx="100" cy="100" r="88"
+                  id="progressCircle" stroke-dasharray="552.92" stroke-dashoffset="0" />
+        </svg>
+        <div class="timer-display">
+          <span id="timerText" class="timer-text">25:00</span>
+          <span id="modeLabel" class="mode-label">专注</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btnStart" class="btn btn-primary">
+          <span class="btn-icon">▶</span> 开始
+        </button>
+        <button id="btnSkip" class="btn btn-ghost">
+          <span class="btn-icon">⏭</span> 跳过
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom Panel -->
+    <section class="panel">
+      <nav class="panel-tabs">
+        <button class="panel-tab active" data-panel="tasks">📋 任务</button>
+        <button class="panel-tab" data-panel="stats">📊 统计</button>
+        <button class="panel-tab" data-panel="settings">⚙ 设置</button>
+      </nav>
+
+      <!-- Tasks Panel -->
+      <div class="panel-content active" id="panel-tasks">
+        <div class="task-input-row">
+          <input type="text" id="taskInput" placeholder="添加新任务..." maxlength="60">
+          <button id="btnAddTask" class="btn btn-small">添加</button>
+        </div>
+        <ul id="taskList" class="task-list"></ul>
+      </div>
+
+      <!-- Stats Panel -->
+      <div class="panel-content" id="panel-stats">
+        <div class="stats-summary">
+          <div class="stat-card">
+            <span class="stat-value" id="statToday">0</span>
+            <span class="stat-label">今日番茄</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statFocusTime">0m</span>
+            <span class="stat-label">专注时长</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statWeekTotal">0</span>
+            <span class="stat-label">本周番茄</span>
+          </div>
+        </div>
+        <div class="chart-container">
+          <h3>本周统计</h3>
+          <div class="bar-chart" id="weekChart"></div>
+        </div>
+      </div>
+
+      <!-- Settings Panel -->
+      <div class="panel-content" id="panel-settings">
+        <div class="setting-group">
+          <label class="setting-label">专注时长 (分钟)</label>
+          <input type="number" id="setFocus" class="setting-input" min="1" max="120" value="25">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">短休息时长 (分钟)</label>
+          <input type="number" id="setShortBreak" class="setting-input" min="1" max="30" value="5">
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">长休息时长 (分钟)</label>
+          <input type="number" id="setLongBreak" class="setting-input" min="1" max="60" value="15">
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">自动开始下一轮</span>
+          <label class="toggle">
+            <input type="checkbox" id="setAutoStart">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">桌面通知</span>
+          <label class="toggle">
+            <input type="checkbox" id="setNotifications" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">白噪音</label>
+          <select id="setWhiteNoise" class="setting-select">
+            <option value="off">关闭</option>
+            <option value="rain">🌧 雨声</option>
+            <option value="cafe">☕ 咖啡馆</option>
+            <option value="fire">🔥 壁炉</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">提示音音量</span>
+          <input type="range" id="setAlarmVolume" class="volume-slider" min="0" max="100" value="70">
+        </div>
+        <button id="btnResetData" class="btn btn-danger">清除所有数据</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
