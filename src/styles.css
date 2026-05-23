@@ -402,11 +402,39 @@ body {
   background: var(--bg-secondary);
   border-radius: var(--radius-sm);
   font-size: 13px;
-  transition: var(--transition);
+  transition: background var(--transition), transform 0.35s ease, opacity 0.35s ease;
+  cursor: pointer;
 }
 
 .task-item:hover {
   background: var(--bg-card);
+}
+
+/* 新任务入场动画 */
+.task-item.task-new {
+  animation: taskSlideIn 0.4s ease;
+}
+
+@keyframes taskSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 完成任务标记动画 */
+.task-item.task-completing .task-text {
+  animation: taskStrikeThrough 0.4s ease;
+}
+
+@keyframes taskStrikeThrough {
+  0% { color: var(--text-primary); }
+  50% { color: var(--success); }
+  100% { color: var(--text-muted); }
 }
 
 .task-checkbox {

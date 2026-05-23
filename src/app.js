@@ -647,49 +647,100 @@ const UI = {
     const input = document.getElementById('taskInput');
     const text = input.value.trim();
     if (!text) return;
+    const id = Date.now().toString();
     App.data.tasks.push({
-      id: Date.now().toString(),
+      id,
       text,
       completed: false,
       createdAt: new Date().toISOString()
     });
     Storage.save(App.data);
     input.value = '';
-    this._renderTasks();
+    this._renderTasks({ newId: id });
   },
 
   _deleteTask(id) {
     App.data.tasks = App.data.tasks.filter(t => t.id !== id);
     Storage.save(App.data);
-    this._renderTasks();
+    this._renderTasks({ flip: true });
   },
 
   _toggleTask(id) {
     const task = App.data.tasks.find(t => t.id === id);
-    if (task) {
-      task.completed = !task.completed;
-      Storage.save(App.data);
-      this._renderTasks();
+    if (!task) return;
+    task.completed = !task.completed;
+    if (task.completed) {
+      task.completedAt = new Date().toISOString();
+    } else {
+      delete task.completedAt;
     }
+    Storage.save(App.data);
+    this._renderTasks({ flip: true, completedId: task.completed ? id : null });
   },
 
-  _renderTasks() {
+  _renderTasks(animOptions = {}) {
     const list = document.getElementById('taskList');
-    const tasks = App.data.tasks;
+    let tasks = App.data.tasks;
 
     if (tasks.length === 0) {
       list.innerHTML = '<div class="empty-state">暂无任务，添加一个吧 ✨</div>';
       return;
     }
 
-    list.innerHTML = tasks.map(t => `
-      <li class="task-item">
-        <input type="checkbox" class="task-checkbox" ${t.completed ? 'checked' : ''}
-               onchange="UI._toggleTask('${t.id}')">
-        <span class="task-text${t.completed ? ' done' : ''}">${this._escapeHtml(t.text)}</span>
-        <button class="task-delete" onclick="UI._deleteTask('${t.id}')">✕</button>
-      </li>
-    `).join('');
+    // 排序：未完成在前，已完成在后；各自组内保持原序
+    const sorted = [...tasks];
+    sorted.sort((a, b) => {
+      if (a.completed !== b.completed) return a.completed ? 1 : -1;
+      if (a.completed && b.completed) {
+        // 新完成的排在已完成组最下方
+        const aTime = a.completedAt ? new Date(a.completedAt).getTime() : 0;
+        const bTime = b.completedAt ? new Date(b.completedAt).getTime() : 0;
+        return aTime - bTime;
+      }
+      return 0;
+    });
+
+    // FLIP: 记录旧位置
+    const oldPositions = {};
+    if (animOptions.flip) {
+      list.querySelectorAll('.task-item').forEach(el => {
+        oldPositions[el.dataset.id] = el.getBoundingClientRect().top;
+      });
+    }
+
+    // 渲染
+    list.innerHTML = sorted.map(t => {
+      const isNew = animOptions.newId === t.id;
+      const isCompleting = animOptions.completedId === t.id;
+      return `
+        <li class="task-item${isNew ? ' task-new' : ''}${isCompleting ? ' task-completing' : ''}"
+            data-id="${t.id}" onclick="UI._toggleTask('${t.id}')">
+          <input type="checkbox" class="task-checkbox" ${t.completed ? 'checked' : ''}
+                 onclick="event.stopPropagation()" onchange="UI._toggleTask('${t.id}')">
+          <span class="task-text${t.completed ? ' done' : ''}">${this._escapeHtml(t.text)}</span>
+          <button class="task-delete" onclick="event.stopPropagation(); UI._deleteTask('${t.id}')">✕</button>
+        </li>
+      `;
+    }).join('');
+
+    // FLIP: 从旧位置动画到新位置
+    if (animOptions.flip) {
+      list.querySelectorAll('.task-item').forEach(el => {
+        const oldTop = oldPositions[el.dataset.id];
+        if (oldTop !== undefined) {
+          const newTop = el.getBoundingClientRect().top;
+          const delta = oldTop - newTop;
+          if (Math.abs(delta) > 0.5) {
+            el.style.transform = `translateY(${delta}px)`;
+            el.style.transition = 'none';
+            requestAnimationFrame(() => {
+              el.style.transition = 'transform 0.35s ease';
+              el.style.transform = '';
+            });
+          }
+        }
+      });
+    }
   },
 
   _loadSettings() {
