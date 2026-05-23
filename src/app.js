@@ -10,7 +10,7 @@ const Storage = {
 
   _defaults() {
     return {
-      settings: { focus: 25, shortBreak: 5, longBreak: 15, autoStart: false, notifications: true, whiteNoise: 'off', alarmVolume: 70 },
+      settings: { focus: 25, shortBreak: 5, longBreak: 15, autoStart: false, notifications: true, whiteNoise: 'off', alarmVolume: 70, theme: 'dark' },
       tasks: [],
       sessions: []
     };
@@ -468,7 +468,7 @@ const Timer = {
 
     // 记录完成的番茄
     if (completedMode === 'focus') {
-      App.addSession('focus', this._durations.focus);
+      App.addSession('focus', this._total - this._remaining);
       App.updateStats();
       SoundEffects.playAlarm();
       if (App.data.settings.notifications) {
@@ -610,10 +610,10 @@ const UI = {
     });
 
     // 设置监听
-    const settingIds = ['setFocus', 'setShortBreak', 'setLongBreak', 'setAutoStart', 'setNotifications', 'setWhiteNoise', 'setAlarmVolume'];
+    const settingIds = ['setFocus', 'setShortBreak', 'setLongBreak', 'setAutoStart', 'setNotifications', 'setWhiteNoise', 'setAlarmVolume', 'setTheme'];
     settingIds.forEach(id => {
       const el = document.getElementById(id);
-      el.addEventListener('change', () => this._saveSettings());
+      el.addEventListener('change', () => { this._saveSettings(); if (id === 'setTheme') App.applyTheme(); });
       if (el.type === 'range') {
         el.addEventListener('input', () => this._saveSettings());
       }
@@ -701,6 +701,7 @@ const UI = {
     document.getElementById('setNotifications').checked = s.notifications;
     document.getElementById('setWhiteNoise').value = s.whiteNoise;
     document.getElementById('setAlarmVolume').value = s.alarmVolume;
+    document.getElementById('setTheme').value = s.theme || 'dark';
   },
 
   _saveSettings() {
@@ -712,6 +713,7 @@ const UI = {
     s.notifications = document.getElementById('setNotifications').checked;
     s.whiteNoise = document.getElementById('setWhiteNoise').value;
     s.alarmVolume = parseInt(document.getElementById('setAlarmVolume').value) || 70;
+    s.theme = document.getElementById('setTheme').value;
 
     Storage.save(App.data);
 
@@ -741,6 +743,7 @@ const App = {
 
   init() {
     this.data = Storage.load();
+    this.applyTheme();
     Timer.init();
     UI.init();
     this.updateStats();
@@ -754,6 +757,11 @@ const App = {
     if (s.whiteNoise !== 'off') {
       this.whiteNoise.start(s.whiteNoise);
     }
+  },
+
+  applyTheme() {
+    const theme = this.data.settings.theme || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
   },
 
   addSession(type, durationSec) {

@@ -5,7 +5,8 @@
   padding: 0;
 }
 
-:root {
+/* === Theme: Dark (default) === */
+:root, [data-theme="dark"] {
   --bg-primary: #1a1a2e;
   --bg-secondary: #16213e;
   --bg-card: #0f3460;
@@ -21,6 +22,54 @@
   --radius: 12px;
   --radius-sm: 8px;
   --transition: 0.25s ease;
+}
+
+/* === Theme: Cream === */
+[data-theme="cream"] {
+  --bg-primary: #fef9f0;
+  --bg-secondary: #fdf0e0;
+  --bg-card: #f5e1c8;
+  --accent: #e07b5a;
+  --accent-glow: rgba(224, 123, 90, 0.25);
+  --accent-light: #f09870;
+  --text-primary: #3d2c24;
+  --text-secondary: #7a6a5e;
+  --text-muted: #b0a090;
+  --border: #e8d5c0;
+  --success: #6db87d;
+  --warning: #e8a040;
+}
+
+/* === Theme: Light Blue === */
+[data-theme="light-blue"] {
+  --bg-primary: #f0f4fa;
+  --bg-secondary: #e4ecf7;
+  --bg-card: #cdddf0;
+  --accent: #5b8def;
+  --accent-glow: rgba(91, 141, 239, 0.25);
+  --accent-light: #7da8f5;
+  --text-primary: #1e2d42;
+  --text-secondary: #5a6e88;
+  --text-muted: #98abc4;
+  --border: #d4dff0;
+  --success: #5ebf84;
+  --warning: #e89840;
+}
+
+/* === Theme: Light Pink === */
+[data-theme="light-pink"] {
+  --bg-primary: #fdf2f6;
+  --bg-secondary: #fae6ed;
+  --bg-card: #f2d0dc;
+  --accent: #e87d9e;
+  --accent-glow: rgba(232, 125, 158, 0.25);
+  --accent-light: #f0a0b8;
+  --text-primary: #3d1e2a;
+  --text-secondary: #7a5a66;
+  --text-muted: #b898a2;
+  --border: #eed5df;
+  --success: #6db87d;
+  --warning: #e89840;
 }
 
 body {
@@ -201,7 +250,7 @@ body {
 
 .btn-primary:hover {
   background: var(--accent-light);
-  box-shadow: 0 4px 20px rgba(233, 69, 96, 0.5);
+  box-shadow: 0 4px 20px var(--accent-glow);
   transform: translateY(-1px);
 }
 
@@ -211,7 +260,7 @@ body {
 
 .btn-primary.running {
   background: var(--warning);
-  box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+  box-shadow: 0 4px 15px rgba(243, 156, 18, 0.35);
 }
 
 .btn-ghost {
